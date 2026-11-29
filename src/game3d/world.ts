@@ -94,3 +94,4 @@ export interface MovingPlatformData {
   collider: GroundCollider;
   trigger?: TriggerZone;
 }
+⋮⋮⋮⋮
