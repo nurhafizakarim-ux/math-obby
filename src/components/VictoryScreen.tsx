@@ -3,6 +3,7 @@ import {
   Trophy, XCircle, Clock, RotateCcw, Home,
   Star, Sparkles, Medal, ClipboardCheck
 } from 'lucide-react';
+import { GameStats } from '../types/game';
 
 interface VictoryScreenProps {
   stats: GameStats;
@@ -112,7 +113,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
     </div>
     <div className="font-mono-num font-black text-xl text-sky-400 flex items-center gap-1.5 mt-0.5">
       <ClipboardCheck className="w-4 h-4 text-sky-400" />
-      <span>16 / 16</span>
+      <span>12 / 12</span>
     </div>
   </div>
 

@@ -53,7 +53,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => {
         {/* Scoring & Penalties */}
         <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4" />
-          <span>Sistem Nyawa Infiniti, Markah & Pendedahan Jawapan</span>
+          <span>Sistem 3 Nyawa, Markah & Pendedahan Jawapan</span>
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-6 text-xs text-slate-300">
           <div className="bg-slate-800/80 p-3 rounded-xl border border-emerald-500/30">
@@ -61,21 +61,21 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => {
             Markah +100 mata sentiasa diberikan bagi setiap jawapan betul, termasuk selepas mengulang semula pusingan!
           </div>
           <div className="bg-slate-800/80 p-3 rounded-xl border border-rose-500/30">
-            <div className="font-bold text-rose-400 mb-1">ULANG SEMULA (Jawapan Salah)</div>
-            Jawapan sebenar & penerangan konsep didedahkan untuk kefahaman murid. Pemain dihantar semula ke titik mula pusingan.
+            <div className="font-bold text-rose-400 mb-1">-1 NYAWA (Jawapan Salah)</div>
+            Jawapan sebenar & penerangan konsep didedahkan untuk kefahaman murid. Setiap jawapan salah mengurangkan 1 nyawa.
           </div>
           <div className="bg-slate-800/80 p-3 rounded-xl border border-amber-500/30">
             <div className="font-bold text-amber-400 mb-1">ULANG SEMULA (Masa / Terjatuh)</div>
-            Masa 25s tamat atau terjatuh menghantar semula ke titik mula pusingan untuk mencuba semula tanpa had.
+            Masa 25s tamat atau terjatuh menghantar semula ke titik mula pusingan untuk mencuba semula.
           </div>
         </div>
 
-        {/* Infinite Lives Obby */}
+        {/* 3 Lives Rule */}
         <div className="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700 flex items-start gap-3 mb-6">
-          <ShieldAlert className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
+          <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
           <div className="text-xs text-slate-300">
-            <strong className="text-white block mb-0.5">Sistem Ketahanan Nyawa Infiniti (♾️):</strong>
-            Pemain dibekalkan nyawa infiniti (tanpa had) untuk mencuba semula tanpa sekatan Game Over sehingga berjaya menguasai semua konsep soalan matematik dan menamatkan obby!
+            <strong className="text-white block mb-0.5">Sistem 3 Nyawa (❤️❤️❤️):</strong>
+            Setiap sesi permainan bermula dengan 3 nyawa bagi semua tahap kesukaran. Jika kesemua 3 nyawa habis akibat jawapan salah, skrin Game Over akan dipaparkan.
           </div>
         </div>
 

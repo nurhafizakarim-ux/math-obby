@@ -362,21 +362,24 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         isGroundedRef.current = groundedThisFrame;
 
         // Physical Fall Detection: Respawn to the current SP starting checkpoint
-        // If falling into molten lava in Station 4 (Z >= 700, Y < -5.5), respawn immediately
-        const isLavaFall = playerPosRef.current.z >= 700 && playerPosRef.current.y < -5.5;
+        // If falling into molten lava in Station 4, respawn immediately
+        const sp2Z = worldManager.spCheckpoints['SP 4.4.2']?.z ?? 195;
+        const sp3Z = worldManager.spCheckpoints['SP 4.4.3']?.z ?? 386;
+        const sp4Z = worldManager.spCheckpoints['SP 4.4.4']?.z ?? 583;
+        const isLavaFall = playerPosRef.current.z >= sp4Z - 12 && playerPosRef.current.y < -5.5;
         if (playerPosRef.current.y < -14.0 || isLavaFall) {
           const qIdx = currentQIndexRef.current;
           let spCode = 'SP 4.4.1';
           let cp = worldManager.spCheckpoints['SP 4.4.1'] || new THREE.Vector3(0, 1.2, 6);
-          if (qIdx >= 12 || playerPosRef.current.z >= 720) {
+          if (qIdx >= 9 || playerPosRef.current.z >= sp4Z - 10) {
             spCode = 'SP 4.4.4';
-            cp = worldManager.spCheckpoints['SP 4.4.4'] || new THREE.Vector3(0, 1.2, 730);
-          } else if (qIdx >= 8 || playerPosRef.current.z >= 470) {
+            cp = worldManager.spCheckpoints['SP 4.4.4'] || new THREE.Vector3(0, 1.2, 583);
+          } else if (qIdx >= 6 || playerPosRef.current.z >= sp3Z - 10) {
             spCode = 'SP 4.4.3';
-            cp = worldManager.spCheckpoints['SP 4.4.3'] || new THREE.Vector3(0, 1.2, 482);
-          } else if (qIdx >= 4 || playerPosRef.current.z >= 230) {
+            cp = worldManager.spCheckpoints['SP 4.4.3'] || new THREE.Vector3(0, 1.2, 386);
+          } else if (qIdx >= 3 || playerPosRef.current.z >= sp2Z - 10) {
             spCode = 'SP 4.4.2';
-            cp = worldManager.spCheckpoints['SP 4.4.2'] || new THREE.Vector3(0, 1.2, 242);
+            cp = worldManager.spCheckpoints['SP 4.4.2'] || new THREE.Vector3(0, 1.2, 195);
           }
           playerPosRef.current.set(cp.x, cp.y + 0.5, cp.z);
           playerVelYRef.current = 0;
@@ -400,11 +403,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         // Position-based safety fallback for SP islands
         const curZ = playerPosRef.current.z;
         const qIdx = currentQIndexRef.current;
-        if (qIdx >= 4 && qIdx < 8 && curZ >= 235) {
+        if (qIdx >= 3 && qIdx < 6 && curZ >= sp2Z - 8) {
           onSpIslandRef.current?.('SP 4.4.2');
-        } else if (qIdx >= 8 && qIdx < 12 && curZ >= 470) {
+        } else if (qIdx >= 6 && qIdx < 9 && curZ >= sp3Z - 12) {
           onSpIslandRef.current?.('SP 4.4.3');
-        } else if (qIdx >= 12 && curZ >= 720) {
+        } else if (qIdx >= 9 && curZ >= sp4Z - 10) {
           onSpIslandRef.current?.('SP 4.4.4');
         }
 
@@ -430,7 +433,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
             // Check Finish Line
             if (trigger.type === 'FINISH') {
-              if (currentQIndexRef.current >= 15) {
+              if (currentQIndexRef.current >= 11) {
                 isAnsweringLockRef.current = true;
                 worldManager.showVictory();
                 onFinishRef.current();

@@ -13,27 +13,28 @@ import { VictoryScreen } from './components/VictoryScreen';
 import { GuideModal } from './components/GuideModal';
 import { MobileControls } from './components/MobileControls';
 import { GameOverScreen } from './components/GameOverScreen';
+import { LevelSelection } from './components/LevelSelection';
 import {
   generateSessionQuestions,
-  shuffleQuestionOptions,
-  SP_DETAILS
+  shuffleQuestionOptions
 } from './data/questions';
-import { GameScreen, Question, QuestionFeedback, GameStats } from './types/game';
+import { Difficulty, GameScreen, Question, QuestionFeedback, GameStats } from './types/game';
 import { soundManager } from './audio/soundManager';
 
 // Exact starting checkpoint coordinates for each SP matching 3D world spawn circles
 const SP_START_COORDINATES: Record<'SP 4.4.1' | 'SP 4.4.2' | 'SP 4.4.3' | 'SP 4.4.4', THREE.Vector3> = {
   'SP 4.4.1': new THREE.Vector3(0, 1.2, 6),   // SP 1 Start Runway
-  'SP 4.4.2': new THREE.Vector3(0, 1.2, 242), // SP 2 Starting Island
-  'SP 4.4.3': new THREE.Vector3(0, 1.2, 482), // SP 3 Starting Island
-  'SP 4.4.4': new THREE.Vector3(0, 1.2, 730)  // SP 4 Starting Island
+  'SP 4.4.2': new THREE.Vector3(0, 1.2, 195), // SP 2 Starting Island
+  'SP 4.4.3': new THREE.Vector3(0, 1.2, 386), // SP 3 Starting Island
+  'SP 4.4.4': new THREE.Vector3(0, 1.2, 583)  // SP 4 Starting Island
 };
 
 export default function App() {
   const [screen, setScreen] = useState<GameScreen>('MENU');
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQIndex, setCurrentQIndex] = useState<number>(0);
-  const [lives, setLives] = useState<number>(5);
+  const [lives, setLives] = useState<number>(3);
   const [score, setScore] = useState<number>(0);
   const [raceTime, setRaceTime] = useState<number>(0);
   const [questionTimer, setQuestionTimer] = useState<number>(25.0);
@@ -82,11 +83,12 @@ export default function App() {
   const isFailureLockedRef = useRef<boolean>(false);
 
   // Initialize new session (Player spawns on hub behind PINTU MULA, walks to Pusingan 1)
-  const startNewGame = useCallback(() => {
-    const sessionQuestions = generateSessionQuestions();
+  const startNewGame = useCallback((selectedDifficulty: Difficulty) => {
+    setDifficulty(selectedDifficulty);
+    const sessionQuestions = generateSessionQuestions(selectedDifficulty);
     setQuestions(sessionQuestions);
     setCurrentQIndex(0);
-    setLives(5);
+    setLives(3);
     setScore(0);
     setRaceTime(0);
     setQuestionTimer(25.0);
@@ -114,6 +116,11 @@ export default function App() {
     soundManager.playClick();
     soundManager.startBgm();
   }, []);
+
+  // Restart current difficulty session
+  const restartCurrentLevel = useCallback(() => {
+    startNewGame(difficulty);
+  }, [difficulty, startNewGame]);
 
   // Called when player walks through PINTU MULA archway into Pusingan 1
   const handleStartGatePassed = useCallback(() => {
@@ -186,18 +193,18 @@ const handleFailure = useCallback(
     let spStartIdx = 0;
     let spTitle = 'Pusingan 1 (Soalan 1)';
 
-    if (extra?.station === 'SP 4.4.4' || currentQIndex >= 12) {
+    if (extra?.station === 'SP 4.4.4' || currentQIndex >= 9) {
       spCode = 'SP 4.4.4';
-      spStartIdx = 12;
-      spTitle = 'Pusingan 4 (Soalan 13)';
-    } else if (extra?.station === 'SP 4.4.3' || currentQIndex >= 8) {
+      spStartIdx = 9;
+      spTitle = 'Pusingan 4 (Soalan 10)';
+    } else if (extra?.station === 'SP 4.4.3' || currentQIndex >= 6) {
       spCode = 'SP 4.4.3';
-      spStartIdx = 8;
-      spTitle = 'Pusingan 3 (Soalan 9)';
-    } else if (extra?.station === 'SP 4.4.2' || currentQIndex >= 4) {
+      spStartIdx = 6;
+      spTitle = 'Pusingan 3 (Soalan 7)';
+    } else if (extra?.station === 'SP 4.4.2' || currentQIndex >= 3) {
       spCode = 'SP 4.4.2';
-      spStartIdx = 4;
-      spTitle = 'Pusingan 2 (Soalan 5)';
+      spStartIdx = 3;
+      spTitle = 'Pusingan 2 (Soalan 4)';
     }
 
     const respawnPoint = SP_START_COORDINATES[spCode];
@@ -329,7 +336,7 @@ const handleHazardCollision = useCallback(
 
       setQuestionTimer(prev => {
         // Countdown only runs when race is started, no feedback showing, not waiting for SP island, within questions, and not crossing station 4 crumbling bridge
-        if (!raceStarted || waitingForSpIsland !== null || feedback !== null || currentQIndex >= 16 || station4BridgeUnlocked) {
+        if (!raceStarted || waitingForSpIsland !== null || feedback !== null || currentQIndex >= 12 || station4BridgeUnlocked) {
           return prev;
         }
 
@@ -354,14 +361,13 @@ const handleHazardCollision = useCallback(
 
   // Handle 3D Answer selection (Gate / Floor / Switch)
   const handleAnswerSelected = useCallback((optionIndex: number) => {
-    if (feedback !== null || currentQIndex >= 16 || screen !== 'PLAYING' || !raceStarted) return;
+    if (feedback !== null || currentQIndex >= 12 || screen !== 'PLAYING' || !raceStarted) return;
 
     const activeQ = questions[currentQIndex];
     if (!activeQ) return;
 
     const isCorrect = optionIndex === activeQ.correctIndex;
 
-    const isFirstTimeAttempt = !attemptedQuestionsRef.current.has(currentQIndex);
     // Mark as attempted in this session immediately
     attemptedQuestionsRef.current.add(currentQIndex);
 
@@ -372,7 +378,7 @@ const handleHazardCollision = useCallback(
       soundManager.playCorrect();
       setScore(s => s + pointsChange);
       correctlyAnsweredQuestionsRef.current.add(currentQIndex);
-      setCorrectCount(Math.min(16, correctlyAnsweredQuestionsRef.current.size));
+      setCorrectCount(Math.min(12, correctlyAnsweredQuestionsRef.current.size));
 
       if (activeQ.spCode === 'SP 4.4.4') {
         // Station 4: Unlock Crumbling Bridge!
@@ -393,9 +399,9 @@ const handleHazardCollision = useCallback(
         return;
       }
 
-      const isEndOfP1 = currentQIndex === 3;
-      const isEndOfP2 = currentQIndex === 7;
-      const isEndOfP3 = currentQIndex === 11;
+      const isEndOfP1 = currentQIndex === 2;
+      const isEndOfP2 = currentQIndex === 5;
+      const isEndOfP3 = currentQIndex === 8;
 
       const nextSpWaiting = isEndOfP1
         ? 'Pusingan 2'
@@ -405,7 +411,7 @@ const handleHazardCollision = useCallback(
         ? 'Pusingan 4'
         : null;
 
-      const pusinganNum = currentQIndex < 4 ? 1 : currentQIndex < 8 ? 2 : 3;
+      const pusinganNum = currentQIndex < 3 ? 1 : currentQIndex < 6 ? 2 : 3;
 
       const feedbackData: QuestionFeedback = {
         type: 'CORRECT',
@@ -423,7 +429,7 @@ const handleHazardCollision = useCallback(
       // Pemain tidak diteleport, boleh terus melintas
       setTimeout(() => {
         setFeedback(null);
-        setCurrentQIndex(q => Math.min(q + 1, 16));
+        setCurrentQIndex(q => Math.min(q + 1, 12));
         setQuestionTimer(25.0);
         lastWarnSecRef.current = -1;
         if (nextSpWaiting) {
@@ -442,9 +448,9 @@ const handleHazardCollision = useCallback(
     soundManager.playCheckpoint();
     setStation4BridgeUnlocked(false);
 
-    if (qIndex >= 15) {
-      // Selesai Soalan 16 & Station 4
-      setCurrentQIndex(16);
+    if (qIndex >= 11) {
+      // Selesai Soalan 12 & Station 4
+      setCurrentQIndex(12);
     } else {
       setCurrentQIndex(qIndex + 1);
       setQuestionTimer(25.0);
@@ -516,25 +522,25 @@ const handleHazardCollision = useCallback(
 
   const stationsCompletedCount = screen === 'VICTORY'
     ? 4
-    : Math.min(4, Math.floor(currentQIndex / 4));
+    : Math.min(4, Math.floor(currentQIndex / 3));
 
-  const lastStationName = currentQIndex >= 12
+  const lastStationName = currentQIndex >= 9
     ? 'Pusingan 4 (SP 4.4.4)'
-    : currentQIndex >= 8
+    : currentQIndex >= 6
     ? 'Pusingan 3 (SP 4.4.3)'
-    : currentQIndex >= 4
+    : currentQIndex >= 3
     ? 'Pusingan 2 (SP 4.4.2)'
     : 'Pusingan 1 (SP 4.4.1)';
 
   const stats: GameStats = {
     score,
     totalTime: raceTime,
-    correctCount: Math.min(16, correctCount),
+    correctCount: Math.min(12, correctCount),
     wrongCount,
     obstacleFails,
     timeoutCount,
     livesRemaining: String(lives),
-    livesLost: 5 - lives,
+    livesLost: 3 - lives,
     stationsCompleted: stationsCompletedCount,
     lastStationReached: lastStationName,
     achievementRank: getAchievementRank(wrongCount, obstacleFails, screen === 'VICTORY'),
@@ -572,7 +578,8 @@ const handleHazardCollision = useCallback(
           <HUD
             currentQuestion={currentQ}
             questionIndex={currentQIndex}
-            totalQuestions={questions.length || 16}
+            totalQuestions={questions.length || 12}
+            difficulty={difficulty}
             score={score}
             raceTime={raceTime}
             timeLeft={questionTimer}
@@ -600,10 +607,18 @@ const handleHazardCollision = useCallback(
       {/* MAIN MENU */}
       {screen === 'MENU' && (
         <MainMenu
-          onStart={startNewGame}
+          onStart={() => setScreen('LEVEL_SELECT')}
           onOpenGuide={() => setGuideOpen(true)}
           bestScore={bestScore}
           bestTime={bestTime}
+        />
+      )}
+
+      {/* LEVEL SELECTION */}
+      {screen === 'LEVEL_SELECT' && (
+        <LevelSelection
+          onSelectLevel={startNewGame}
+          onBack={() => setScreen('MENU')}
         />
       )}
 
@@ -612,7 +627,7 @@ const handleHazardCollision = useCallback(
 {screen === 'PAUSED' && (
   <PauseMenu
     onResume={() => setScreen('PLAYING')}
-    onRestart={startNewGame}
+    onRestart={restartCurrentLevel}
     onMainMenu={() => setScreen('MENU')}
     onExit={() => setScreen('GAMEOVER')}
     isMuted={isMuted}
@@ -631,7 +646,7 @@ const handleHazardCollision = useCallback(
       {screen === 'VICTORY' && (
         <VictoryScreen
           stats={stats}
-          onPlayAgain={startNewGame}
+          onPlayAgain={restartCurrentLevel}
           onMainMenu={() => setScreen('MENU')}
         />
       )}
@@ -640,7 +655,7 @@ const handleHazardCollision = useCallback(
       {screen === 'GAMEOVER' && (
         <GameOverScreen
           stats={stats}
-          onRestart={startNewGame}
+          onRestart={restartCurrentLevel}
           onMainMenu={() => setScreen('MENU')}
         />
       )}

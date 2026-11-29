@@ -40,11 +40,11 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
           </div>
 
           <div className="text-4xl font-black text-emerald-400">
-            {stats.correctCount} / 16
+            {stats.correctCount} / 12
           </div>
 
           <p className="text-sm text-slate-300 mt-3">
-            Anda menjawab {stats.correctCount} daripada 16 soalan dengan betul.
+            Anda menjawab {stats.correctCount} daripada 12 soalan dengan betul.
           </p>
         </div>
 

@@ -1,16 +1,17 @@
 import React from 'react';
 import { Volume2, VolumeX, Pause, Trophy, Clock, CheckCircle2, AlertTriangle, Zap, ArrowUp, Heart } from 'lucide-react';
-import { Question, QuestionFeedback } from '../types/game';
-import { SP_DETAILS } from '../data/questions';
+import { Difficulty, Question, QuestionFeedback } from '../types/game';
+import { DIFFICULTY_META, SP_DETAILS } from '../data/questions';
 
 interface HUDProps {
   currentQuestion: Question | undefined;
   questionIndex: number;
   totalQuestions: number;
+  difficulty: Difficulty;
   score: number;
   raceTime: number; // in seconds
   timeLeft: number; // in seconds (0..25)
-  lives: number; // 0..5
+  lives: number; // 0..3
   feedback: QuestionFeedback | null;
   isMuted: boolean;
   raceStarted: boolean;
@@ -29,6 +30,7 @@ export const HUD: React.FC<HUDProps> = ({
   currentQuestion,
   questionIndex,
   totalQuestions,
+  difficulty,
   score,
   raceTime,
   timeLeft,
@@ -53,6 +55,7 @@ export const HUD: React.FC<HUDProps> = ({
   };
 
   const spInfo = currentQuestion ? SP_DETAILS[currentQuestion.spCode] : null;
+  const diffMeta = DIFFICULTY_META[difficulty];
 
   // Calculate timer percentage (25s total)
   const timerPercent = Math.max(0, Math.min(100, (timeLeft / 25) * 100));
@@ -64,7 +67,7 @@ export const HUD: React.FC<HUDProps> = ({
       <div className="w-full flex flex-col items-center gap-1.5 pointer-events-auto">
         {/* Top Status Indicators (Score, Time, Lives, Mute, Pause) */}
         <div className="flex items-center justify-between w-full max-w-4xl px-2">
-          {/* Left: Active Zone / SP Name */}
+          {/* Left: Active Zone / SP Name & Current Difficulty */}
           <div className="flex items-center gap-2">
             {waitingForSpIsland ? (
               <div className="flex items-center gap-1.5 bg-amber-950/90 border border-amber-500/80 px-2.5 py-1 rounded-xl shadow-md">
@@ -80,7 +83,7 @@ export const HUD: React.FC<HUDProps> = ({
                   {spInfo.title.split('—')[0]}
                 </span>
                 <span className="text-[10px] text-slate-400 font-mono-num font-semibold">
-                  (Soalan {questionIndex + 1})
+                  (Soalan {questionIndex + 1}/{totalQuestions})
                 </span>
               </div>
             ) : (
@@ -89,6 +92,10 @@ export const HUD: React.FC<HUDProps> = ({
                 <span>🚩 MENUJU KE PINTU MULA</span>
               </div>
             )}
+
+            <div className={`px-2.5 py-1 rounded-xl border text-[10px] font-black uppercase tracking-wider shadow-md ${diffMeta.badgeClass}`}>
+              {diffMeta.label}
+            </div>
           </div>
 
           {/* Center: Score, Race Time & Lives */}
@@ -117,7 +124,7 @@ export const HUD: React.FC<HUDProps> = ({
     <span className="text-[10px] font-bold text-rose-300">NYAWA</span>
 
     <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((heart) => (
+      {[1, 2, 3].map((heart) => (
         <Heart
           key={heart}
           className={`w-5 h-5 transition-all duration-300 ${

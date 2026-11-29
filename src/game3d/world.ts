@@ -25,7 +25,7 @@ export interface TriggerZone {
   type: 'GATE' | 'FLOOR' | 'SWITCH' | 'CHECKPOINT' | 'FINISH';
   box: THREE.Box3;
   spCode: 'SP 4.4.1' | 'SP 4.4.2' | 'SP 4.4.3' | 'SP 4.4.4' | 'NONE';
-  questionGlobalIndex: number; // 0..15 (-1 for checkpoints/finish)
+  questionGlobalIndex: number; // 0..11 (-1 for checkpoints/finish)
   optionIndex: number; // 0 (A), 1 (B), 2 (C)
   label: string;
 }
@@ -106,7 +106,7 @@ export interface FallingTileData {
 }
 
 export interface Station4TileRef {
-  qIndex: number; // 12..15
+  qIndex: number; // 9..11
   optIndex: number; // 0, 1, 2
   letter: 'A' | 'B' | 'C';
   tileMesh: THREE.Mesh;
@@ -313,14 +313,14 @@ export class WorldManager {
     this.spCheckpoints['SP 4.4.1'] = new THREE.Vector3(0, 1.2, 6);
 
     // =========================================================================
-    // 1. STATION 1: TILE JUMP CHALLENGE (SP 4.4.1) — Soalan 1 hingga 4
+    // 1. STATION 1: TILE JUMP CHALLENGE (SP 4.4.1) — Soalan 1 hingga 3
     // Precision-jumping obstacle course: floating tiles of varied sizes, heights,
     // horizontal moving tiles, and crumbling tiles.
     // =========================================================================
     const sp1TileTex = createPlatformTexture('#10B981', '#059669');
     let currentZ = 26;
 
-    for (let q = 0; q < 4; q++) {
+    for (let q = 0; q < 3; q++) {
       const qIndex = q;
       const stageStartZ = currentZ;
       this.questionCheckpoints[qIndex] = new THREE.Vector3(0, 1.2, stageStartZ + 2);
@@ -422,7 +422,7 @@ export class WorldManager {
     currentZ += 20;
 
     // =========================================================================
-    // 2. STATION 2: FIREBALL ESCAPE (SP 4.4.2) — Soalan 5 hingga 8
+    // 2. STATION 2: FIREBALL ESCAPE (SP 4.4.2) — Soalan 4 hingga 6
     // Focus: DODGING rolling fireballs, using safe alcoves/bays, narrow passages!
     // =========================================================================
     const constrSteelTex = createConstructionSteelTexture();
@@ -458,8 +458,8 @@ export class WorldManager {
 
     currentZ += 24;
 
-    for (let q = 0; q < 4; q++) {
-      const qIndex = 4 + q; // 4..7
+    for (let q = 0; q < 3; q++) {
+      const qIndex = 3 + q; // 3..5
       this.questionCheckpoints[qIndex] = new THREE.Vector3(0, 1.2, currentZ);
 
       // Fireball Gauntlet Corridor (wide floor with side safety bays)
@@ -550,7 +550,7 @@ export class WorldManager {
     currentZ += 20;
 
     // =========================================================================
-    // 3. STATION 3: ROTATING LASER CHALLENGE (SP 4.4.3) — Soalan 9 hingga 12
+    // 3. STATION 3: ROTATING LASER CHALLENGE (SP 4.4.3) — Soalan 7 hingga 9
     // Timing & coordination: Rotating laser beams, horizontal sweeping barriers,
     // low beams requiring jumps, safe waiting zones.
     // =========================================================================
@@ -587,8 +587,8 @@ export class WorldManager {
 
     currentZ += 24;
 
-    for (let q = 0; q < 4; q++) {
-      const qIndex = 8 + q; // 8..11
+    for (let q = 0; q < 3; q++) {
+      const qIndex = 6 + q; // 6..8
       this.questionCheckpoints[qIndex] = new THREE.Vector3(0, 1.2, currentZ);
 
       // Laser Course Corridor
@@ -664,7 +664,7 @@ export class WorldManager {
     currentZ += 20;
 
     // =========================================================================
-    // 4. STATION 4: FALLING FLOOR SURVIVAL (SP 4.4.4) — Soalan 13 hingga 16
+    // 4. STATION 4: FALLING FLOOR SURVIVAL (SP 4.4.4) — Soalan 10 hingga 12
     // Survival obstacle course: Collapsing floors that crumble seconds after stepping,
     // rising bubbling lava, and falling ceiling hazard blocks!
     // =========================================================================
@@ -719,8 +719,8 @@ export class WorldManager {
 
     currentZ += 24;
 
-    for (let q = 0; q < 4; q++) {
-      const qIndex = 12 + q; // 12..15
+    for (let q = 0; q < 3; q++) {
+      const qIndex = 9 + q; // 9..11
       const stageStartZ = currentZ;
       this.questionCheckpoints[qIndex] = new THREE.Vector3(0, 1.2, stageStartZ + 2);
 
@@ -983,7 +983,7 @@ export class WorldManager {
       type: 'FINISH',
       box: finishTriggerBox,
       spCode: 'NONE',
-      questionGlobalIndex: 15,
+      questionGlobalIndex: 11,
       optionIndex: -1,
       label: 'FINISH_LINE'
     });
